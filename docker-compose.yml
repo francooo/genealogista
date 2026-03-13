@@ -1,0 +1,49 @@
+version: "3.8"
+
+services:
+  gramps-web-api:
+    build:
+      context: ./gramps-web-api
+      dockerfile: Dockerfile.local
+    container_name: gramps-web-api
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    environment:
+      - GRAMPSWEB_TREE=*
+      - GRAMPSWEB_SECRET_KEY=gramps-dev-secret-key-change-in-production
+      - GRAMPSWEB_USER_DB_URI=sqlite:////app/users/users.sqlite
+      - GRAMPSWEB_MEDIA_BASE_DIR=/app/media
+      - GRAMPSWEB_SEARCH_INDEX_DB_URI=sqlite:////app/indexdir/search_index.db
+      - GRAMPSWEB_STATIC_PATH=/app/static
+      - GRAMPSWEB_CORS_ORIGINS=http://localhost:8001
+      - GRAMPSWEB_THUMBNAIL_CACHE_CONFIG__CACHE_DIR=/app/thumbnail_cache
+      - GRAMPSWEB_REQUEST_CACHE_CONFIG__CACHE_DIR=/app/cache/request_cache
+      - GRAMPSWEB_PERSISTENT_CACHE_CONFIG__CACHE_DIR=/app/cache/persistent_cache
+      - GRAMPSWEB_REPORT_DIR=/app/cache/reports
+      - GRAMPSWEB_EXPORT_DIR=/app/cache/export
+      - GRAMPSHOME=/root
+      - GRAMPS_DATABASE_PATH=/root/.gramps/grampsdb
+    volumes:
+      - gramps_users:/app/users
+      - gramps_media:/app/media
+      - gramps_indexdir:/app/indexdir
+      - gramps_thumbnail_cache:/app/thumbnail_cache
+      - gramps_cache:/app/cache
+      - gramps_db:/root/.gramps/grampsdb
+      - gramps_secret:/app/secret
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/api/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+
+volumes:
+  gramps_users:
+  gramps_media:
+  gramps_indexdir:
+  gramps_thumbnail_cache:
+  gramps_cache:
+  gramps_db:
+  gramps_secret:
